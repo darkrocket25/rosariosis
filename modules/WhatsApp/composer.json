@@ -1,0 +1,11 @@
+{
+	"name": "rosariosis/whatsapp",
+	"description": "Send WhatsApp messages to parents from each school's own WhatsApp Business account (Meta WhatsApp Cloud API): templates, class or absence recipients, delivery status.",
+	"type": "rosariosis-module",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=7.4",
+		"ext-curl": "*",
+		"ext-json": "*"
+	}
+}
