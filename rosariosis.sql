@@ -2273,7 +2273,7 @@ INSERT INTO config VALUES (0, 'LOGIN', 'No');
 INSERT INTO config VALUES (0, 'VERSION', '13.0.3');
 INSERT INTO config VALUES (0, 'TITLE', 'Rosario Student Information System');
 INSERT INTO config VALUES (0, 'NAME', 'RosarioSIS');
-INSERT INTO config VALUES (0, 'MODULES', 'a:15:{s:12:"School_Setup";b:1;s:8:"Students";b:1;s:5:"Users";b:1;s:10:"Scheduling";b:1;s:6:"Grades";b:1;s:10:"Attendance";b:1;s:11:"Eligibility";b:1;s:10:"Discipline";b:1;s:10:"Accounting";b:0;s:15:"Student_Billing";b:0;s:12:"Food_Service";b:1;s:9:"Resources";b:1;s:6:"Custom";b:1;s:12:"Bulletin_RDC";b:1;s:13:"Import_Eleves";b:1;}');
+INSERT INTO config VALUES (0, 'MODULES', 'a:16:{s:12:"School_Setup";b:1;s:8:"Students";b:1;s:5:"Users";b:1;s:10:"Scheduling";b:1;s:6:"Grades";b:1;s:10:"Attendance";b:1;s:11:"Eligibility";b:1;s:10:"Discipline";b:1;s:10:"Accounting";b:0;s:15:"Student_Billing";b:0;s:12:"Food_Service";b:1;s:9:"Resources";b:1;s:6:"Custom";b:1;s:12:"Bulletin_RDC";b:1;s:13:"Import_Eleves";b:1;s:8:"WhatsApp";b:1;}');
 INSERT INTO config VALUES (0, 'PLUGINS', 'a:2:{s:23:"Content_Security_Policy";b:1;s:6:"Moodle";b:0;}');
 INSERT INTO config VALUES (0, 'THEME', 'FlatSIS');
 INSERT INTO config VALUES (0, 'THEME_FORCE', NULL);
