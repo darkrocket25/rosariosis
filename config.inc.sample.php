@@ -89,7 +89,8 @@ $RosarioErrorsAddress = '';
  *
  * @example [ 'en_US.utf8', 'fr_FR.utf8', 'es_ES.utf8' ];
  */
-$RosarioLocales = [ 'en_US.utf8' ];
+// DRC: French is the default language (first in list), English available.
+$RosarioLocales = [ 'fr_FR.utf8', 'en_US.utf8' ];
 
 
 /**
