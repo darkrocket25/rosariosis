@@ -28,6 +28,30 @@ function DRCConfig( $item, $default = '' )
 }
 
 /**
+ * Student custom field column by English title, e.g. 'Place of Birth' => 'CUSTOM_200000012'.
+ *
+ * @param string $title English title (before |).
+ *
+ * @return string Column or ''.
+ */
+function DRCFieldColumn( $title )
+{
+	static $columns = [];
+
+	if ( ! isset( $columns[ $title ] ) )
+	{
+		$id = DBGetOne( "SELECT ID FROM custom_fields
+			WHERE TITLE='" . DBEscapeString( $title ) . "'
+			OR TITLE LIKE '" . DBEscapeString( $title ) . "|%'
+			ORDER BY ID LIMIT 1" );
+
+		$columns[ $title ] = $id ? 'CUSTOM_' . $id : '';
+	}
+
+	return $columns[ $title ];
+}
+
+/**
  * Year structure: terms, their periods and exam.
  *
  * @return array [ 'terms' => [ [ 'num' => 1, 'title' => 'PREMIER TRIMESTRE', 'periods' => ['P1','P2'], 'exam' => 'EX1' ], ... ],

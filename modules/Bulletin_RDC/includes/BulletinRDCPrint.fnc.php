@@ -173,6 +173,12 @@ function DRCBulletinHTML( $student, $class_title, $branches, $student_points, $r
 	{
 		$column = DRCConfig( $config_item, $default );
 
+		if ( ! $column && $config_item !== 'FIELD_ID_NUMBER' )
+		{
+			// Default: fields created by the Import élèves module.
+			$column = DRCFieldColumn( $config_item === 'FIELD_BIRTHPLACE' ? 'Place of Birth' : 'Permanent Number' );
+		}
+
 		return ( $column && isset( $student[ $column ] ) ) ? $student[ $column ] : '';
 	};
 

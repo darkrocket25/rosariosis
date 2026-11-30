@@ -1,0 +1,11 @@
+{
+	"name": "rosariosis/import_eleves",
+	"description": "Bulk import of students, their class and parent / guardian contact from an Excel (.xlsx) or CSV file.",
+	"type": "rosariosis-module",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=7.4",
+		"ext-zip": "*",
+		"ext-simplexml": "*"
+	}
+}
