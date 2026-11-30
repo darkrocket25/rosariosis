@@ -1,0 +1,9 @@
+{
+	"name": "rosariosis/bulletin_rdc",
+	"description": "DRC (RDC) grading and official bulletin: points per period and exam, trimester or semester totals, rank, percentage, application and conduct.",
+	"type": "rosariosis-module",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=7.4"
+	}
+}
