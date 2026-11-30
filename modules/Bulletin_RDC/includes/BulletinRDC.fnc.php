@@ -28,6 +28,30 @@ function DRCConfig( $item, $default = '' )
 }
 
 /**
+ * Student custom field column by English title, e.g. 'Place of Birth' => 'CUSTOM_200000012'.
+ *
+ * @param string $title English title (before |).
+ *
+ * @return string Column or ''.
+ */
+function DRCFieldColumn( $title )
+{
+	static $columns = [];
+
+	if ( ! isset( $columns[ $title ] ) )
+	{
+		$id = DBGetOne( "SELECT ID FROM custom_fields
+			WHERE TITLE='" . DBEscapeString( $title ) . "'
+			OR TITLE LIKE '" . DBEscapeString( $title ) . "|%'
+			ORDER BY ID LIMIT 1" );
+
+		$columns[ $title ] = $id ? 'CUSTOM_' . $id : '';
+	}
+
+	return $columns[ $title ];
+}
+
+/**
  * Year structure: terms, their periods and exam.
  *
  * @return array [ 'terms' => [ [ 'num' => 1, 'title' => 'PREMIER TRIMESTRE', 'periods' => ['P1','P2'], 'exam' => 'EX1' ], ... ],
@@ -181,11 +205,23 @@ function DRCGetBranches( $grade_id )
  *
  * @param int $grade_id   Grade level ID.
  * @param int $student_id Limit to one student (optional).
+ * @param string|null $section Class section (A, B...): null for all, '' for students without section.
  *
  * @return array Students (DBGet result, 1-indexed).
  */
-function DRCGetStudents( $grade_id, $student_id = 0 )
+function DRCGetStudents( $grade_id, $student_id = 0, $section = null )
 {
+	$section_sql = '';
+
+	$section_column = DRCFieldColumn( 'Class Section' );
+
+	if ( $section !== null && $section_column )
+	{
+		$section_sql = $section === '' ?
+			" AND COALESCE(LENGTH(TRIM(s." . $section_column . ")),0)=0" :
+			" AND UPPER(TRIM(s." . $section_column . "))='" . DBEscapeString( $section ) . "'";
+	}
+
 	return DBGet( "SELECT s.STUDENT_ID,s.LAST_NAME,s.MIDDLE_NAME,s.FIRST_NAME,s.*
 		FROM students s,student_enrollment se
 		WHERE se.STUDENT_ID=s.STUDENT_ID
@@ -194,7 +230,7 @@ function DRCGetStudents( $grade_id, $student_id = 0 )
 		AND se.GRADE_ID='" . (int) $grade_id . "'
 		AND se.START_DATE<=CURRENT_DATE
 		AND (se.END_DATE IS NULL OR se.END_DATE>=CURRENT_DATE)" .
-		( $student_id ? " AND s.STUDENT_ID='" . (int) $student_id . "'" : '' ) . "
+		( $student_id ? " AND s.STUDENT_ID='" . (int) $student_id . "'" : '' ) . $section_sql . "
 		ORDER BY s.LAST_NAME,s.MIDDLE_NAME,s.FIRST_NAME" );
 }
 
@@ -483,6 +519,91 @@ function DRCGradeLevelOptions()
 	}
 
 	return $options;
+}
+
+/**
+ * Classes: grade levels, split by section (1ère A, 1ère B) when students have one.
+ *
+ * @return array Key ("grade_id" or "grade_id|A") => title.
+ */
+function DRCClassOptions()
+{
+	$options = [];
+
+	$section_column = DRCFieldColumn( 'Class Section' );
+
+	$sections = [];
+
+	if ( $section_column )
+	{
+		$sections_RET = DBGet( "SELECT DISTINCT se.GRADE_ID,UPPER(TRIM(s." . $section_column . ")) AS SECTION
+			FROM students s,student_enrollment se
+			WHERE se.STUDENT_ID=s.STUDENT_ID
+			AND se.SYEAR='" . UserSyear() . "'
+			AND se.SCHOOL_ID='" . UserSchool() . "'
+			AND se.START_DATE<=CURRENT_DATE
+			AND (se.END_DATE IS NULL OR se.END_DATE>=CURRENT_DATE)
+			AND LENGTH(TRIM(s." . $section_column . "))>0
+			ORDER BY SECTION" );
+
+		foreach ( $sections_RET as $section )
+		{
+			$sections[ $section['GRADE_ID'] ][] = $section['SECTION'];
+		}
+
+		// Grades with sections where some students have none yet.
+		$no_section_RET = DBGet( "SELECT DISTINCT se.GRADE_ID
+			FROM students s,student_enrollment se
+			WHERE se.STUDENT_ID=s.STUDENT_ID
+			AND se.SYEAR='" . UserSyear() . "'
+			AND se.SCHOOL_ID='" . UserSchool() . "'
+			AND se.START_DATE<=CURRENT_DATE
+			AND (se.END_DATE IS NULL OR se.END_DATE>=CURRENT_DATE)
+			AND COALESCE(LENGTH(TRIM(s." . $section_column . ")),0)=0" );
+
+		foreach ( $no_section_RET as $no_section )
+		{
+			if ( ! empty( $sections[ $no_section['GRADE_ID'] ] ) )
+			{
+				$sections[ $no_section['GRADE_ID'] ][] = '';
+			}
+		}
+	}
+
+	foreach ( DRCGradeLevelOptions() as $grade_id => $title )
+	{
+		if ( empty( $sections[ $grade_id ] ) )
+		{
+			$options[ $grade_id ] = $title;
+
+			continue;
+		}
+
+		foreach ( $sections[ $grade_id ] as $section )
+		{
+			$options[ $grade_id . '|' . $section ] = $section === '' ?
+				$title . ' (sans section)' :
+				$title . ' ' . $section;
+		}
+
+		$options[ $grade_id ] = $title . ' (toutes sections)';
+	}
+
+	return $options;
+}
+
+/**
+ * Parse a class key: "3|A" => [ 3, 'A' ], "3" => [ 3, null ].
+ *
+ * @param string $class Class key.
+ *
+ * @return array [ grade_id, section|null ].
+ */
+function DRCParseClass( $class )
+{
+	$parts = explode( '|', (string) $class, 2 );
+
+	return [ (int) $parts[0], isset( $parts[1] ) ? $parts[1] : null ];
 }
 
 /**

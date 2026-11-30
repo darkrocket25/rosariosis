@@ -20,12 +20,17 @@ DRC (RDC) grading and the official bulletin, modelled on the primary bulletin fo
 | Branches et maxima | admin | Branch list. "Charger le modèle" adds the 1st and 2nd year primary branches from the official form. |
 | Configuration | admin | Year structure, pass percentage, bulletin header (province, ville, commune, school code) and which student fields hold N° ID, N° permanent and place of birth. |
 
+## Parallel classes (1ère A, 1ère B)
+
+Set the student field **Section (A, B...)** (General Info tab, or the "Section" column of the Excel import).
+The class list then shows "1ère année primaire A", "1ère année primaire B", "(sans section)" and "(toutes sections)".
+Rank and class size are computed within the chosen class. Branches stay defined per grade level.
+
 ## Data
 
 Data is stored in `drc_branches`, `drc_grades` (points per student, branch and slot) and `drc_conduct` (application and conduct per period). It does not use the core Grades module tables.
 
 ## Known limits (MVP)
 
-- Ranks are computed per grade level, which assumes one class per grade level. If a school has 1ère A and 1ère B, create them as two grade levels.
 - Teachers can enter points for any class. A per-class teacher restriction is planned.
 - PostgreSQL only.

@@ -11,8 +11,12 @@ require_once 'modules/Bulletin_RDC/includes/BulletinRDCPrint.fnc.php';
 
 $grade_options = DRCGradeLevelOptions();
 
-$grade_id = isset( $_REQUEST['grade_id'] ) && isset( $grade_options[ $_REQUEST['grade_id'] ] ) ?
-	(int) $_REQUEST['grade_id'] : (int) key( $grade_options );
+$class_options = DRCClassOptions();
+
+$class = isset( $_REQUEST['class'] ) && isset( $class_options[ $_REQUEST['class'] ] ) ?
+	$_REQUEST['class'] : (string) key( $class_options );
+
+list( $grade_id, $section ) = DRCParseClass( $class );
 
 $student_id = ! empty( $_REQUEST['student_id_rdc'] ) ? (int) $_REQUEST['student_id_rdc'] : 0;
 
@@ -22,7 +26,7 @@ if ( $_REQUEST['modfunc'] === 'print'
 	$branches = DRCGetBranches( $grade_id );
 
 	// All students of the class are needed for the rank.
-	$class_students = DRCGetStudents( $grade_id );
+	$class_students = DRCGetStudents( $grade_id, 0, $section );
 
 	if ( ! $branches || ! $class_students )
 	{
@@ -37,6 +41,8 @@ if ( $_REQUEST['modfunc'] === 'print'
 
 	$conduct = DRCGetConduct( $class_student_ids );
 
+	$section_column = DRCFieldColumn( 'Class Section' );
+
 	$handle = PDFStart();
 
 	echo DRCBulletinCSS();
@@ -50,7 +56,9 @@ if ( $_REQUEST['modfunc'] === 'print'
 
 		echo DRCBulletinHTML(
 			$student,
-			$grade_options[ $grade_id ],
+			// Student class with section: "1ère année primaire A".
+			trim( $grade_options[ $grade_id ] . ' ' . ( $section_column ?
+				mb_strtoupper( trim( (string) issetVal( $student[ $section_column ], '' ) ) ) : '' ) ),
 			$branches,
 			issetVal( $points[ $student['STUDENT_ID'] ], [] ),
 			$results[ $student['STUDENT_ID'] ],
@@ -75,13 +83,13 @@ if ( ! $_REQUEST['modfunc'] )
 	echo '<input type="hidden" name="modname" value="' . AttrEscape( $_REQUEST['modname'] ) . '" />';
 
 	DrawHeader(
-		'<label>Classe ' . SelectInput( $grade_id, 'grade_id', '', $grade_options, false, 'autocomplete="off"', false ) . '</label>' . ' &nbsp; ' .
+		'<label>Classe ' . SelectInput( $class, 'class', '', $class_options, false, 'autocomplete="off"', false ) . '</label>' . ' &nbsp; ' .
 		Buttons( 'Choisir' )
 	);
 
 	echo '</form>';
 
-	$students = DRCGetStudents( $grade_id );
+	$students = DRCGetStudents( $grade_id, 0, $section );
 
 	$student_options = [];
 
@@ -91,7 +99,7 @@ if ( ! $_REQUEST['modfunc'] )
 	}
 
 	echo '<form action="' . URLEscape( 'Modules.php?modname=' . $_REQUEST['modname'] .
-		'&modfunc=print&_ROSARIO_PDF=true&grade_id=' . $grade_id ) . '" method="POST" target="_blank">';
+		'&modfunc=print&_ROSARIO_PDF=true&class=' . urlencode( $class ) ) . '" method="POST" target="_blank">';
 
 	echo '<br />';
 

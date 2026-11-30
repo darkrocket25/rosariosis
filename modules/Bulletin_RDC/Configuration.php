@@ -142,12 +142,12 @@ echo '<table class="cellpadding-5"><tr><td>' . SelectInput(
 	'N° ID',
 	$field_options
 ) . '</td></tr><tr><td>' . SelectInput(
-	DRCConfig( 'FIELD_PERM_NUMBER' ),
+	DRCConfig( 'FIELD_PERM_NUMBER', DRCFieldColumn( 'Permanent Number' ) ),
 	'values[FIELD_PERM_NUMBER]',
 	'N° permanent',
 	$field_options
 ) . '</td></tr><tr><td>' . SelectInput(
-	DRCConfig( 'FIELD_BIRTHPLACE' ),
+	DRCConfig( 'FIELD_BIRTHPLACE', DRCFieldColumn( 'Place of Birth' ) ),
 	'values[FIELD_BIRTHPLACE]',
 	'Né(e) à (lieu de naissance)',
 	$field_options
