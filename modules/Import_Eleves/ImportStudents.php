@@ -188,7 +188,7 @@ if ( $_REQUEST['modfunc'] === 'preview' )
 			'NAME' => htmlspecialchars( trim( mb_strtoupper( $data['LAST_NAME'] . ' ' . $data['MIDDLE_NAME'] ) . ' ' . $data['FIRST_NAME'] ), ENT_QUOTES ),
 			'SEX' => htmlspecialchars( $data['SEX'], ENT_QUOTES ),
 			'BIRTHDATE' => $data['BIRTHDATE'] ? date( 'd/m/Y', strtotime( $data['BIRTHDATE'] ) ) : '',
-			'CLASS' => htmlspecialchars( $data['CLASS'], ENT_QUOTES ),
+			'CLASS' => htmlspecialchars( trim( $data['CLASS'] . ' ' . mb_strtoupper( $data['SECTION'] ) ), ENT_QUOTES ),
 			'PARENT' => htmlspecialchars( trim( $data['PARENT_NAME'] . ' ' . ( $data['PARENT_RELATION'] ? '(' . $data['PARENT_RELATION'] . ')' : '' ) ), ENT_QUOTES ),
 			'PHONE' => htmlspecialchars( $data['PARENT_PHONE'], ENT_QUOTES ),
 		];

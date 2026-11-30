@@ -23,6 +23,7 @@ function ImportElevesColumns()
 		'ID_NUMBER' => [ 'N° ID', false, '' ],
 		'PERM_NUMBER' => [ 'N° permanent', false, '' ],
 		'CLASS' => [ 'Classe', true, '1ère année primaire' ],
+		'SECTION' => [ 'Section (A, B...)', false, 'A' ],
 		'ENROLL_DATE' => [ 'Date d\'inscription (JJ/MM/AAAA)', false, '' ],
 		'PARENT_NAME' => [ 'Nom du parent / tuteur', false, 'MUKENDI Jean' ],
 		'PARENT_RELATION' => [ 'Lien (Père, Mère, Tuteur...)', false, 'Père' ],
@@ -469,6 +470,11 @@ function ImportElevesValidate( $rows )
 			}
 		}
 
+		if ( mb_strlen( $data['SECTION'] ) > 10 )
+		{
+			$errors[] = 'Section trop longue : « ' . $data['SECTION'] . ' » (ex. A, B)';
+		}
+
 		$sex = mb_strtoupper( mb_substr( $data['SEX'], 0, 1 ) );
 
 		if ( $data['SEX'] !== '' && ! in_array( $sex, [ 'M', 'F', 'H' ] ) )
@@ -566,6 +572,7 @@ function ImportElevesInsert( $data )
 		$fields = [
 			'BIRTHPLACE' => ImportElevesFieldColumn( 'Place of Birth' ),
 			'PERM_NUMBER' => ImportElevesFieldColumn( 'Permanent Number' ),
+			'SECTION' => ImportElevesFieldColumn( 'Class Section' ),
 		];
 
 		$gender_options = explode( "\n", str_replace( "\r", '', (string) DBGetOne( "SELECT SELECT_OPTIONS
@@ -608,6 +615,11 @@ function ImportElevesInsert( $data )
 	if ( $fields['BIRTHPLACE'] )
 	{
 		$student[ $fields['BIRTHPLACE'] ] = $e( $data['BIRTHPLACE'] );
+	}
+
+	if ( $fields['SECTION'] && $data['SECTION'] !== '' )
+	{
+		$student[ $fields['SECTION'] ] = $e( mb_strtoupper( $data['SECTION'] ) );
 	}
 
 	if ( $fields['PERM_NUMBER'] )

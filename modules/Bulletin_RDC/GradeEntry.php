@@ -12,10 +12,14 @@ DrawHeader( ProgramTitle() );
 
 $grade_options = DRCGradeLevelOptions();
 
-$slots = DRCSlots();
+$class_options = DRCClassOptions();
 
-$grade_id = isset( $_REQUEST['grade_id'] ) && isset( $grade_options[ $_REQUEST['grade_id'] ] ) ?
-	(int) $_REQUEST['grade_id'] : (int) key( $grade_options );
+$class = isset( $_REQUEST['class'] ) && isset( $class_options[ $_REQUEST['class'] ] ) ?
+	$_REQUEST['class'] : (string) key( $class_options );
+
+list( $grade_id, $section ) = DRCParseClass( $class );
+
+$slots = DRCSlots();
 
 $slot = isset( $_REQUEST['slot'] ) && isset( $slots[ $_REQUEST['slot'] ] ) ?
 	$_REQUEST['slot'] : (string) key( $slots );
@@ -36,7 +40,7 @@ if ( $_REQUEST['modfunc'] === 'save'
 
 	$students = [];
 
-	foreach ( DRCGetStudents( $grade_id ) as $student )
+	foreach ( DRCGetStudents( $grade_id, 0, $section ) as $student )
 	{
 		$students[ $student['STUDENT_ID'] ] = true;
 	}
@@ -163,7 +167,7 @@ echo '<form action="' . URLEscape( 'Modules.php?modname=' . $_REQUEST['modname']
 echo '<input type="hidden" name="modname" value="' . AttrEscape( $_REQUEST['modname'] ) . '" />';
 
 DrawHeader(
-	'<label>Classe ' . SelectInput( $grade_id, 'grade_id', '', $grade_options, false, 'autocomplete="off"', false ) . '</label>' . ' &nbsp; ' .
+	'<label>Classe ' . SelectInput( $class, 'class', '', $class_options, false, 'autocomplete="off"', false ) . '</label>' . ' &nbsp; ' .
 	'<label>Période / examen ' . SelectInput( $slot, 'slot', '', $slots, false, 'autocomplete="off"', false ) . '</label>' . ' &nbsp; ' .
 	Buttons( 'Afficher' )
 );
@@ -179,7 +183,7 @@ if ( ! $branches )
 	return;
 }
 
-$students = DRCGetStudents( $grade_id );
+$students = DRCGetStudents( $grade_id, 0, $section );
 
 if ( ! $students )
 {
@@ -195,10 +199,10 @@ $points = DRCGetPoints( $student_ids );
 $conduct = DRCGetConduct( $student_ids );
 
 echo '<form action="' . URLEscape( 'Modules.php?modname=' . $_REQUEST['modname'] .
-	'&modfunc=save&grade_id=' . $grade_id . '&slot=' . $slot ) . '" method="POST">';
+	'&modfunc=save&class=' . urlencode( $class ) . '&slot=' . $slot ) . '" method="POST">';
 
 DrawHeader(
-	'<b>' . $grade_options[ $grade_id ] . ' — ' . $slots[ $slot ] . '</b> · ' . count( $students ) . ' élèves',
+	'<b>' . $class_options[ $class ] . ' — ' . $slots[ $slot ] . '</b> · ' . count( $students ) . ' élèves',
 	AllowEdit() ? SubmitButton() : ''
 );
 

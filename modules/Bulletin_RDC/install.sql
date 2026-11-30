@@ -46,6 +46,20 @@ CREATE TABLE IF NOT EXISTS drc_conduct (
 	UNIQUE (syear, school_id, student_id, slot)
 );
 
+/* "Class Section" student field (A, B...) for parallel classes: 1ère A, 1ère B. */
+DO $$
+DECLARE
+	fid integer;
+BEGIN
+	IF NOT EXISTS (SELECT 1 FROM custom_fields WHERE title LIKE 'Class Section|%') THEN
+		INSERT INTO custom_fields (type, title, sort_order, category_id)
+		VALUES ('text', 'Class Section|fr_FR.utf8:Section (A, B...)', 0.5, 1)
+		RETURNING id INTO fid;
+
+		EXECUTE 'ALTER TABLE students ADD COLUMN custom_' || fid || ' text';
+	END IF;
+END $$;
+
 /* Administrator: all programs. */
 INSERT INTO profile_exceptions (profile_id, modname, can_use, can_edit)
 SELECT 1, p.modname, 'Y', 'Y'
